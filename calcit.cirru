@@ -58,6 +58,7 @@
             Fn reel.typed/Control (-> Unit) (:features :state)
             -> respo.schema/Component
             :features :io :state
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require (respo-ui.css :as css)
@@ -150,7 +151,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
@@ -229,7 +230,7 @@
                 if (struct? value) (&struct:to-map value) value
                 , Store
           :examples $ []
-          :schema $ quote $ Fn V (-> Store) (:generics V)
+          :schema $ quote $ Fn V (-> Store) (:generics V) (:open :decode)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.types
     'app.updater $ %{} 'FileEntry
