@@ -4,9 +4,13 @@
 
 Demo https://repo.calcit-lang.org/respo-calcit-workflow/ .
 
-### Calcit 0.53.0 的使用者影响
+### Calcit 0.60.1 的使用者影响
 
-CLI / `@calcit/procs` 配对正式 **0.53.0**，依赖为 Reel **0.11.16**、UI **0.16.11**、Respo **0.20.5**、JS-FFI **0.2.31**。重新安装依赖并生成前端；存档格式和 HUD 行为保持。正式 tag 发布前为候选。
+CLI / `@calcit/procs` 配对正式 **0.60.1**，依赖为 Reel **0.11.18**、UI **0.16.12**、Respo **0.20.7**、JS-FFI **0.2.34**。重新安装依赖并生成前端；存档格式和 HUD 行为保持。正式 tag 发布前为候选。
+
+### 历史 Calcit 0.53.0 的使用者影响
+
+CLI / `@calcit/procs` 配对正式 **0.53.0**，依赖为 Reel **0.11.16**、UI **0.16.11**、Respo **0.20.5**、JS-FFI **0.2.31**。重新安装依赖并生成前端；存档格式和 HUD 行为保持。
 
 ### 历史 Calcit 0.52.0 的使用者影响
 
