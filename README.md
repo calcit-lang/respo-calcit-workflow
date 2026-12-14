@@ -4,6 +4,10 @@
 
 Demo https://repo.calcit-lang.org/respo-calcit-workflow/ .
 
+### Calcit 0.63.0 的使用者影响
+
+CLI / `@calcit/procs` 配对正式 **0.63.0**，依赖为 Reel **0.11.24**、UI **0.16.18**、Respo **0.20.16**、JS-FFI **0.2.47**。`app.main` 移除 `add-watch!` / `remove-watch!`，改为在 `dispatch!`、`on-control!` 与 `reload!` 更新 `*reel` 后显式调用 `render-app!`。重新安装依赖并生成前端；存档格式和 HUD 行为保持。
+
 ### Calcit 0.62.0 的使用者影响
 
 CLI / `@calcit/procs` 配对正式 **0.62.0**，依赖为 Reel **0.11.22**、UI **0.16.16**、Respo **0.20.14**、JS-FFI **0.2.45**。重新安装依赖并生成前端；存档格式和 HUD 行为保持。
