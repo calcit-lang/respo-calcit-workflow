@@ -22,8 +22,10 @@
                   (:none) (app.types/StateData :content |)
                   (:some raw)
                     let
-                        fields $ if (nil? raw) ({})
-                          if (struct? raw) (&struct:to-map raw)
+                        fields $ match (try-struct->map raw)
+                          (:some struct-fields)
+                            decode-map-as struct-fields $ Map Tag String
+                          (:none)
                             decode-map-as raw $ Map Tag String
                       decode-map-as
                         merge
@@ -104,20 +106,22 @@
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             if config/dev? $ calcit.js/load-console-formatter!
-            try
-              do
+            match
+              try-js $ do
                 match
                   js-nullish->option $
                     js-ffi.browser/window-local-storage
                     , .get-item $ :storage-key config/site
                   (:some raw)
-                    dispatch! $ app.types/Op :hydrate-storage $ app.types/decode-store (parse-cirru-edn raw)
+                    dispatch! $ app.types/Op :hydrate-storage $ app.types/parse-store raw
                   (:none) &unit
                 render-app!
-              fn (error)
+              (:ok _) &unit
+              (:err error)
                 let
                     message $ :message $ shared/normalize-error error
-                  hud! |error message
+                    hud-err! $ js-cast hud! $ Fn String String (-> Unit)
+                  hud-err! |error message
                   raise message
             add-watch! *reel :changes $ fn (reel prev) (render-app!)
             listen-devtools-toggle! |k $ fn () $ on-control! (typed/Control :toggle)
@@ -155,11 +159,15 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                let
+                    hud-ok! $ js-cast hud! $ Fn String String (-> Unit)
+                  hud-ok! |ok~ |Ok
+              let
+                  hud-err! $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
+                hud-err! |error build-errors
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
             render-with! (mount-target)
@@ -200,7 +208,7 @@
           :schema $ quote UnionDef
         'Op $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defenum Op
-            :states (List app.types/CursorKey) Dynamic
+            :states (List app.types/CursorKey) app.types/StateValue
             :edit-content (List app.types/CursorKey) String
             :hydrate-storage app.types/Store
           :examples $ []
@@ -213,9 +221,13 @@
           :code $ quote $ defstruct StateData (:content String)
           :examples $ []
           :schema $ quote StructDef
+        'StateValue $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defunion StateValue Bool Number String Tag app.types/StateData (Option app.types/StateValue) (List app.types/StateValue) (Map app.types/CursorKey app.types/StateValue)
+          :examples $ []
+          :schema $ quote UnionDef
         'Store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defstruct Store
-            :states $ Map app.types/CursorKey Dynamic
+            :states $ Map app.types/CursorKey app.types/StateValue
           :examples $ []
           :schema $ quote StructDef
         'decode-store $ %{} 'CodeEntry (:doc |)
@@ -226,11 +238,25 @@
                     (:some legacy-store) legacy-store
                     _ $ raise "|Unsupported legacy storage wrapper"
                   , data
-              decode-map-as
-                if (struct? value) (&struct:to-map value) value
-                , Store
+              match (try-struct->map value)
+                (:some fields) (decode-map-as fields Store)
+                (:none) (decode-map-as value Store)
           :examples $ []
           :schema $ quote $ Fn V (-> Store) (:generics V) (:open :decode)
+        'parse-store $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn parse-store (raw)
+            match (try-parse-cirru-edn-as raw app.types/Store)
+              (:ok store) store
+              (:err _)
+                match
+                  try-parse-cirru-edn-as raw $ Option app.types/Store
+                  (:ok opt)
+                    match opt
+                      (:some legacy-store) legacy-store
+                      (:none) (raise "|Unsupported legacy storage wrapper")
+                  (:err message) (raise message)
+          :examples $ []
+          :schema $ quote $ Fn String (-> Store) (:open :decode)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.types
     'app.updater $ %{} 'FileEntry
@@ -241,15 +267,23 @@
               (:states cursor data)
                 assoc store :states $ decode-map-as
                   respo.cursor/update-state-tree (:states store) cursor data
-                  Map app.types/CursorKey Dynamic
+                  Map app.types/CursorKey app.types/StateValue
               (:edit-content cursor content)
                 assoc store :states $ decode-map-as
                   respo.cursor/update-state-tree (:states store) cursor $ app.types/StateData :content content
-                  Map app.types/CursorKey Dynamic
+                  Map app.types/CursorKey app.types/StateValue
               (:hydrate-storage data) data
           :examples $ []
           :schema $ quote $ Fn app.types/Store app.types/Op String Number (-> app.types/Store)
           :tests $ []
+            %{} 'TestEntry (:name |edit-content-at-root)
+              :code $ quote $ let
+                  changed $ updater app.schema/store
+                    app.types/Op :edit-content ([]) |root-text
+                    , |root-edit 1
+                assert= (app.types/StateData :content |root-text)
+                  .unwrap $ get (:states changed) :data
+              :tags $ #{} :unit
             %{} 'TestEntry (:name |store-state-and-restore)
               :code $ quote $ let
                   initial app.schema/store
@@ -262,20 +296,16 @@
                   number-root $ updater string-root
                     app.types/Op :states ([] 2) |number-data
                     , |number-root 6
-                assert= |hello $ :content $ decode-map-as
-                  &struct:to-map $ .unwrap-or
-                    get-in (:states changed) ([] :draft :data)
-                    , nil
-                  , app.types/StateData
+                assert= (app.types/StateData :content |hello)
+                  .unwrap $ get-in (:states changed) ([] :draft :data)
                 assert= initial $ updater initial
-                  app.types/Op :hydrate-storage $ app.types/decode-store $ parse-cirru-edn (format-cirru-edn initial)
+                  app.types/Op :hydrate-storage $ app.types/parse-store $ format-cirru-edn initial
                   , |probe 2
                 assert= initial $ updater initial
                   app.types/Op :hydrate-storage $ app.types/decode-store $ &struct:to-map initial
                   , |probe 3
                 assert= initial $ updater initial
-                  app.types/Op :hydrate-storage $ app.types/decode-store $ parse-cirru-edn
-                    format-cirru-edn $ Some initial
+                  app.types/Op :hydrate-storage $ app.types/parse-store $ format-cirru-edn (Some initial)
                   , |probe 4
                 assert= false $ .unwrap-or
                   get-in (:states number-root) ([] |draft :data)
@@ -284,19 +314,8 @@
                   get-in (:states number-root) ([] 2 :data)
                   , |missing-root-data
                 assert= number-root $ updater initial
-                  app.types/Op :hydrate-storage $ app.types/decode-store $ parse-cirru-edn (format-cirru-edn number-root)
+                  app.types/Op :hydrate-storage $ app.types/parse-store $ format-cirru-edn number-root
                   , |roundtrip 7
-              :tags $ #{} :unit
-            %{} 'TestEntry (:name |edit-content-at-root)
-              :code $ quote $ let
-                  changed $ updater app.schema/store
-                    app.types/Op :edit-content ([]) |root-text
-                    , |root-edit 1
-                assert= |root-text $ :content $ decode-map-as
-                  &struct:to-map $ .unwrap-or
-                    get (:states changed) :data
-                    , nil
-                  , app.types/StateData
               :tags $ #{} :unit
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.updater
