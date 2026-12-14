@@ -57,7 +57,7 @@
                   , None
           :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.types/Op app.types/Store)
-            Fn reel.typed/Control (-> Unit) (:features :state)
+            Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :state
             :open :decode
@@ -99,9 +99,10 @@
                 _ true
               js/console.log |Dispatch: op
             reset! *reel $ typed/record-op updater @*reel op (generate-id!) (shared/now-ms)
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn app.types/Op (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn app.types/Op (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
@@ -123,7 +124,6 @@
                     hud-err! $ js-cast hud! $ Fn String String (-> Unit)
                   hud-err! |error message
                   raise message
-            add-watch! *reel :changes $ fn (reel prev) (render-app!)
             listen-devtools-toggle! |k $ fn () $ on-control! (typed/Control :toggle)
             js/window.addEventListener |beforeunload $ fn (event) (persist-storage!)
             js/window.addEventListener |visibilitychange $ fn (event)
@@ -143,9 +143,10 @@
           :doc "|Apply a Reel devtools Control; the panel calls this instead of dispatching :reel/* events."
           :code $ quote $ defn on-control! (control)
             reset! *reel $ typed/apply-control updater @*reel control
+            render-app!
             , &unit
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             js/localStorage.setItem (:storage-key config/site)
@@ -156,9 +157,9 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
+                render-app!
                 let
                     hud-ok! $ js-cast hud! $ Fn String String (-> Unit)
                   hud-ok! |ok~ |Ok
