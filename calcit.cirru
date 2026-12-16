@@ -297,8 +297,9 @@
                   number-root $ updater string-root
                     app.types/Op :states ([] 2) |number-data
                     , |number-root 6
-                assert= (app.types/StateData :content |hello)
-                  .unwrap $ get-in (:states changed) ([] :draft :data)
+                assert=
+                  Some $ app.types/StateData :content |hello
+                  respo.cursor/get-state-at (:states changed) ([] :draft :data)
                 assert= initial $ updater initial
                   app.types/Op :hydrate-storage $ app.types/parse-store $ format-cirru-edn initial
                   , |probe 2
@@ -308,12 +309,10 @@
                 assert= initial $ updater initial
                   app.types/Op :hydrate-storage $ app.types/parse-store $ format-cirru-edn (Some initial)
                   , |probe 4
-                assert= false $ .unwrap-or
-                  get-in (:states number-root) ([] |draft :data)
-                  , |missing-root-data
-                assert= |number-data $ .unwrap-or
-                  get-in (:states number-root) ([] 2 :data)
-                  , |missing-root-data
+                assert= (Some false)
+                  respo.cursor/get-state-at (:states number-root) ([] |draft :data)
+                assert= (Some |number-data)
+                  respo.cursor/get-state-at (:states number-root) ([] 2 :data)
                 assert= number-root $ updater initial
                   app.types/Op :hydrate-storage $ app.types/parse-store $ format-cirru-edn number-root
                   , |roundtrip 7
