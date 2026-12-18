@@ -40,7 +40,7 @@
                   :class-name $ str-spaced css/expand css/textarea
                   :style $ {} $ :height 320
                   :on-input $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn *dispatch-op $ -> Unit
                       -> Unit
                     d! $ app.types/Op :edit-content cursor $ respo.core/event-value e
