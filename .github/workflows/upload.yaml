@@ -52,7 +52,7 @@ jobs:
         set -euo pipefail
         calcit calcit.cirru edit format
         git diff --exit-code --quiet -- calcit.cirru
-        calcit calcit.cirru --check-only --all-defs
+        calcit calcit.cirru --check-only --all-defs --include-tests
         calcit calcit.cirru fix --workflow strict --verify --format edn
         calcit calcit.cirru analyze weak-types --only coverage --summary-only --format json |
           jq -e '.data.summary.levels | .none == 0 and .partial == 0'
