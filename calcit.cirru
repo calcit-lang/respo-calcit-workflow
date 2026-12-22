@@ -3,14 +3,13 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |js-ffi/
       :type-slots $ {} $ :dispatch-op 'app.types/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
@@ -55,42 +54,37 @@
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control
                   , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.types/Op app.types/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :state
             :open :decode
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require (respo-ui.css :as css)
-            respo.core :refer $ defcomp <> >> div button textarea
-            respo.comp.space :refer $ space-x
-            reel.comp.reel :refer $ comp-typed-reel
-            app.config :refer $ dev?
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require (respo-ui.css :as css)
+          respo.core :refer $ defcomp <> >> div button textarea
+          respo.comp.space :refer $ space-x
+          reel.comp.reel :refer $ comp-typed-reel
+          app.config :refer $ dev?
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $
               get-env |mode
               , .unwrap-or |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site (app.types/SiteConfig :storage-key |workflow)
-          :examples $ []
           :schema $ quote SiteConfig
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
-          :require $ app.types :refer $ SiteConfig
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config $ :require
+          app.types :refer $ SiteConfig
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref (typed/State app.types/Op app.types/Store)
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             when
               and config/dev? $ match op
@@ -101,9 +95,8 @@
             reset! *reel $ typed/record-op updater @*reel op (generate-id!) (shared/now-ms)
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn app.types/Op (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             if config/dev? $ calcit.js/load-console-formatter!
@@ -132,12 +125,10 @@
                 persist-storage!
             js/setInterval persist-storage! 60000
             println "|App started."
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ defn mount-target ()
             .unwrap $ respo.ffi.browser/query-selector |.app
-          :examples $ []
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
         'on-control! $ %{} 'CodeEntry
           :doc "|Apply a Reel devtools Control; the panel calls this instead of dispatching :reel/* events."
@@ -145,16 +136,14 @@
             reset! *reel $ typed/apply-control updater @*reel control
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             js/localStorage.setItem (:storage-key config/site)
               format-cirru-edn $ :store @*reel
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
               do (clear-cache!)
@@ -167,71 +156,61 @@
                   hud-err! $ js-cast hud! $ Fn String (JsNullish JsObject) (-> Unit)
                 hud-err! |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! (mount-target)
               fn () $ comp-container @*reel on-control!
               , dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render-with! clear-cache!
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            app.schema :as schema
-            reel.util :refer $ listen-devtools-toggle!
-            reel.typed :as typed
-            js-ffi.shared :as shared
-            app.config :as config
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render-with! clear-cache!
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          app.schema :as schema
+          reel.util :refer $ listen-devtools-toggle!
+          reel.typed :as typed
+          js-ffi.shared :as shared
+          app.config :as config
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
     'app.schema $ %{} 'FileEntry
       :defs $ {} $ 'store
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ def store
             app.types/Store :states $ {}
               :cursor $ []
               :data $ {}
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
-          :require $ app.types :refer $ Store
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema $ :require
+          app.types :refer $ Store
     'app.types $ %{} 'FileEntry
       :defs $ {}
-        'CursorKey $ %{} 'CodeEntry (:doc |)
+        'CursorKey $ %{} 'CodeEntry
           :code $ quote $ defunion CursorKey Tag String Number
-          :examples $ []
           :schema $ quote UnionDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List app.types/CursorKey) app.types/StateValue
             :edit-content (List app.types/CursorKey) String
             :hydrate-storage app.types/Store
-          :examples $ []
           :schema $ quote EnumDef
-        'SiteConfig $ %{} 'CodeEntry (:doc |)
+        'SiteConfig $ %{} 'CodeEntry
           :code $ quote $ defstruct SiteConfig (:storage-key String)
-          :examples $ []
           :schema $ quote StructDef
-        'StateData $ %{} 'CodeEntry (:doc |)
+        'StateData $ %{} 'CodeEntry
           :code $ quote $ defstruct StateData (:content String)
-          :examples $ []
           :schema $ quote StructDef
-        'StateValue $ %{} 'CodeEntry (:doc |)
+        'StateValue $ %{} 'CodeEntry
           :code $ quote $ defunion StateValue Bool Number String Tag app.types/StateData (Option app.types/StateValue) (List app.types/StateValue) (Map app.types/CursorKey app.types/StateValue)
-          :examples $ []
           :schema $ quote UnionDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :states $ Map app.types/CursorKey app.types/StateValue
-          :examples $ []
           :schema $ quote StructDef
-        'decode-store $ %{} 'CodeEntry (:doc |)
+        'decode-store $ %{} 'CodeEntry
           :code $ quote $ defn decode-store (data)
             let
                 value $ if (enum? data)
@@ -242,9 +221,8 @@
               match (try-struct->map value)
                 (:some fields) (decode-map-as fields Store)
                 (:none) (decode-map-as value Store)
-          :examples $ []
           :schema $ quote $ Fn V (-> Store) (:generics V) (:open :decode)
-        'parse-store $ %{} 'CodeEntry (:doc |)
+        'parse-store $ %{} 'CodeEntry
           :code $ quote $ defn parse-store (raw)
             match (try-parse-cirru-edn-as raw app.types/Store)
               (:ok store) store
@@ -256,13 +234,12 @@
                       (:some legacy-store) legacy-store
                       (:none) (raise "|Unsupported legacy storage wrapper")
                   (:err message) (raise message)
-          :examples $ []
           :schema $ quote $ Fn String (-> Store) (:open :decode)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.types
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.types
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor data)
@@ -274,7 +251,6 @@
                   respo.cursor/update-state-tree (:states store) cursor $ app.types/StateData :content content
                   Map app.types/CursorKey app.types/StateValue
               (:hydrate-storage data) data
-          :examples $ []
           :schema $ quote $ Fn app.types/Store app.types/Op String Number (-> app.types/Store)
           :tests $ []
             %{} 'TestEntry (:name |edit-content-at-root)
@@ -317,6 +293,6 @@
                   app.types/Op :hydrate-storage $ app.types/parse-store $ format-cirru-edn number-root
                   , |roundtrip 7
               :tags $ #{} :unit
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require $ respo.cursor :refer $ update-states
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require
+          respo.cursor :refer $ update-states
