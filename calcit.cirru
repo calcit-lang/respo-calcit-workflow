@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |js-ffi/
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'app.types/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
@@ -191,6 +191,14 @@
         'CursorKey $ %{} 'CodeEntry
           :code $ quote $ defunion CursorKey Tag String Number
           :schema $ quote UnionDef
+          :tests $ [] $ %{} 'TestEntry (:name |static-edn-roundtrip)
+            :code $ quote $ let
+                path $ [] :draft |item 2
+                wire $ format-cirru-edn-as path $ List app.types/CursorKey
+              assert= "|[] :draft |item 2" wire
+              assert= (Result :ok path)
+                try-parse-cirru-edn-as wire $ List app.types/CursorKey
+            :tags $ #{} :unit
         'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List app.types/CursorKey) app.types/StateValue
@@ -203,6 +211,13 @@
         'StateData $ %{} 'CodeEntry
           :code $ quote $ defstruct StateData (:content String)
           :schema $ quote StructDef
+          :tests $ [] $ %{} 'TestEntry (:name |static-edn-roundtrip)
+            :code $ quote $ let
+                sample $ app.types/StateData :content "|hello static edn"
+                wire $ format-cirru-edn-as sample app.types/StateData
+              assert= "|{} (:content \"|hello static edn\")" wire
+              assert= (Result :ok sample) (try-parse-cirru-edn-as wire app.types/StateData)
+            :tags $ #{} :unit
         'StateValue $ %{} 'CodeEntry
           :code $ quote $ defunion StateValue Bool Number String Tag app.types/StateData (Option app.types/StateValue) (List app.types/StateValue) (Map app.types/CursorKey app.types/StateValue)
           :schema $ quote UnionDef
