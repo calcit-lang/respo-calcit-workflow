@@ -4,7 +4,7 @@
 
 Demo https://repo.calcit-lang.org/respo-calcit-workflow/ .
 
-Browse source in [Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/respo-calcit-workflow) (template users: update `?repo=<owner>/<repo>` to your own repository).
+Browse source in <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/respo-calcit-workflow" target="_blank" rel="noopener noreferrer">Calcit Viewer</a> (template users: update `?repo=<owner>/<repo>` to your own repository).
 
 ### Calcit 0.63.0 的使用者影响
 
