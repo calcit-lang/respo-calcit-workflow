@@ -29,16 +29,17 @@ jobs:
 
     # Use the published setup-calcit release that installs standalone prebuilt caps.
     - id: setup-calcit
-      uses: calcit-lang/setup-calcit@v1.6.1
+      uses: calcit-lang/setup-calcit@v1.7.0
       with:
         tools: calcit,caps
+        caps-version: "0.3.1"
         deps-file: deps.cirru
 
     - name: Verify published setup tools
       run: |
         test "${{ steps.setup-calcit.outputs.version }}" = "$(calcit -v)"
-        test "${{ steps.setup-calcit.outputs.caps-version }}" = "0.3.0"
-        test "$(caps --version)" = "caps 0.3.0"
+        test "${{ steps.setup-calcit.outputs.caps-version }}" = "0.3.1"
+        test "$(caps --version)" = "caps 0.3.1"
 
     - name: "load deps"
       run: caps --strict --locked --ci && yarn install --immutable

@@ -12,37 +12,18 @@
         %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
-                store $ :store reel
-                states $ :states store
-                cursor $ decode-map-as
-                  .unwrap-or (get states :cursor) ([])
-                  List app.types/CursorKey
-                state $ match (get states :data)
-                  (:none) (app.types/StateData :content |)
-                  (:some raw)
-                    let
-                        fields $ match (try-struct->map raw)
-                          (:some struct-fields)
-                            decode-map-as struct-fields $ Map Tag String
-                          (:none)
-                            decode-map-as raw $ Map Tag String
-                      decode-map-as
-                        merge
-                          {} $ :content |
-                          , fields
-                        , app.types/StateData
+                states $ bind-reel-states reel $ fn (cursor next-state)
+                  fn-type $ Fn (List app.types/CursorKey) app.types/StateValue (-> app.types/Op) (:features :state)
+                  app.types/Op :states cursor next-state
+                content-slot $ use-text-state (>> states :content) |
               div
                 {} $ :class-name $ str-spaced css/preset css/global css/row
                 textarea $ {}
-                  :value $ :content state
+                  :value $ .get content-slot
                   :placeholder |Content
                   :class-name $ str-spaced css/expand css/textarea
                   :style $ {} $ :height 320
-                  :on-input $ fn (e d!)
-                    fn-type $ Fn respo.schema/RespoEvent
-                      Fn *dispatch-op $ -> Unit
-                      -> Unit
-                    d! $ app.types/Op :edit-content cursor $ respo.core/event-value e
+                  :on-input $ on-input-slot content-slot
                 space-x 8
                 div
                   {} $ :class-name css/expand
@@ -50,7 +31,7 @@
                   space-x 8
                   button $ {} (:class-name css/button) (:inner-text |Run)
                     :on-click $ fn (e d!)
-                      println $ :content state
+                      println $ .get content-slot
                 if dev?
                   Some $ comp-typed-reel (>> states :reel) reel ({}) on-control
                   , None
@@ -65,6 +46,8 @@
           respo.comp.space :refer $ space-x
           reel.comp.reel :refer $ comp-typed-reel
           app.config :refer $ dev?
+          respo.hooks :refer $ use-text-state on-input-slot
+          reel.typed :refer $ bind-reel-states
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'dev? $ %{} 'CodeEntry
