@@ -111,7 +111,9 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'mount-target $ %{} 'CodeEntry
           :code $ quote $ defn mount-target ()
-            .unwrap $ respo.ffi.browser/query-selector |.app
+            match (respo.ffi.browser/query-selector |.app)
+              (:some el) el
+              (:none) (raise "|Missing .app mount target")
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
         'on-control! $ %{} 'CodeEntry
           :doc "|Apply a Reel devtools Control; the panel calls this instead of dispatching :reel/* events."
@@ -210,15 +212,9 @@
           :schema $ quote StructDef
         'decode-store $ %{} 'CodeEntry
           :code $ quote $ defn decode-store (data)
-            let
-                value $ if (enum? data)
-                  match data
-                    (:some legacy-store) legacy-store
-                    _ $ raise "|Unsupported legacy storage wrapper"
-                  , data
-              match (try-struct->map value)
-                (:some fields) (decode-map-as fields Store)
-                (:none) (decode-map-as value Store)
+            match (try-struct->map data)
+              (:some fields) (decode-map-as fields Store)
+              (:none) (decode-map-as data Store)
           :schema $ quote $ Fn V (-> Store) (:generics V) (:open :decode)
         'parse-store $ %{} 'CodeEntry
           :code $ quote $ defn parse-store (raw)
