@@ -1,11 +1,11 @@
 
 {} (:schema-version |1)
   :modules $ {}
-    |Respo/reel.calcit $ {} (:commit |0e3f94866ef56c80e8f47dde1dc1cbfda346d3ff)
+    |Respo/reel.calcit $ {} (:commit |e0a3aa84806ee2fc97db51d79903462d4ca24de0)
       :ref-kind :tag
-      :reference |0.12.2
+      :reference |0.12.3
       :repository |Respo/reel.calcit
-      :dependencies $ {} (|Respo/respo.calcit |0.22.0)
+      :dependencies $ {} (|Respo/respo.calcit |0.23.1)
         |calcit-lang/js-ffi |0.2.59
     |Respo/respo-router.calcit $ {} (:commit |2493ea1106d40f3ab9891d283ccb19b214e5b213)
       :ref-kind :tag
