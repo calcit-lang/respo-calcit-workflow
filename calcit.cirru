@@ -12,9 +12,9 @@
         %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
-                states $ bind-reel-states reel $ fn (cursor next-state)
-                  fn-type $ Fn (List app.types/CursorKey) app.types/StateValue (-> app.types/Op) (:features :state)
-                  app.types/Op :states cursor next-state
+                states $ bind-reel-states reel $ the
+                  Fn (List app.types/CursorKey) app.types/StateValue (-> app.types/Op) (:features :state)
+                  fn (cursor next-state) (app.types/Op :states cursor next-state)
                 content-slot $ use-text-state (>> states :content) |
               div
                 {} $ :class-name $ str-spaced css/preset css/global css/row
